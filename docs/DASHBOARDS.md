@@ -1,6 +1,6 @@
 # Dashboards
 
-The portfolio is generated from code (`apps/aiops/app/panels.py`, `dashboards.py`, `platform_dashboards.py`) and committed as classic Grafana JSON in `grafana/dashboards/`. This keeps 10 dashboards consistent in units, thresholds, variables and links, and lets AIOps reuse the same builders for generated per-service dashboards.
+The portfolio is generated from code (`apps/aiops/app/panels.py`, `dashboards.py`, `platform_dashboards.py`, `persona_dashboards.py`) and committed as classic Grafana JSON in `grafana/dashboards/`. This keeps 15 dashboards consistent in units, thresholds, variables and links, and lets AIOps reuse the same builders for generated per-service dashboards.
 
 Regenerate after editing panel definitions:
 
@@ -90,6 +90,16 @@ Derived from the Grafana "Getting Started with Grafana Dashboard Design" webinar
 | `runtime-nodejs` | `label_values(nodejs_eventloop_delay_p99_seconds, service_name)` | event-loop delay p99, utilization, V8 heap used, process RSS; delay p50/p90/p99; utilization; heap by space (stacked); GC pause p95 + GC s/s; process CPU; HTTP server p95 by route |
 | `runtime-jvm` | `label_values(jvm_memory_used_bytes, service_name)` | heap, CPU recent utilization, threads, GC p95; heap by pool; GC p95 by collector; GC s/s; threads by state |
 | `runtime-go` | `label_values(go_goroutine_count, service_name)` | goroutines, heap, memory limit, GC cycles/s; memory by type; goroutines; scheduler delay p95; opt-in GC pause p95 |
+
+### Persona & Agentic dashboards
+
+| UID | Audience | Focus |
+|---|---|---|
+| `persona-devops` | DevOps Engineers | Host/container USE, OTel Collector queues, synthetic probes, Loki error logs, Tempo failed traces, firing alerts |
+| `persona-sre` | Platform Engineers / SREs | Availability, error ratio, SLO burn, p95/p99, dependency failures, service graph, LLM/tool latency, 429s |
+| `persona-pm` | Product Managers | User RPS, checkout/task completion %, orders/1h, user-facing latency, synthetic uptime, AI adoption & errors |
+| `persona-leadership` | Engineering Managers / Leadership | Fleet availability, services breaching SLO, critical alerts, LLM tokens/min & est. spend/hr, service SLA matrix |
+| `agentic-llm` | AI / Kagent Operators | OTel `gen_ai.*` tokens, cost, tool/LLM calls per run (loop detector), model/tool latency, `AGENT_LOOP`/`PROMPT_INJECTION` logs, TraceQL |
 
 Runtime dashboards are intentionally empty for services of other runtimes; the variable query is shown in the header so users can adapt it if their instrumentation emits different metric names. AIOps adds a runtime pack only when the corresponding metric prefixes are present in a service's profile.
 

@@ -388,6 +388,7 @@ class DashboardAndQueryTests(unittest.TestCase):
         self.assertEqual(runtime_from_metrics({"nodejs_eventloop_delay_p99_seconds", "v8js_memory_heap_used_bytes"}), "nodejs")
         self.assertEqual(runtime_from_metrics({"jvm_memory_used_bytes", "jvm_gc_duration_seconds_bucket"}), "jvm")
         self.assertEqual(runtime_from_metrics({"go_goroutine_count", "go_memory_used_bytes"}), "go")
+        self.assertEqual(runtime_from_metrics({"gen_ai_client_inference_usage_input_tokens_total", "cpython_gc_collections_total"}), "genai")
         self.assertEqual(runtime_from_metrics({"http_server_request_duration_seconds_count"}), "generic")
 
     def test_dashboard_uid_is_valid_and_environment_scoped(self) -> None:
@@ -403,6 +404,11 @@ class DashboardAndQueryTests(unittest.TestCase):
         self.assertNotIn("$service", raw)
         self.assertIn("checkout-api", raw)
         self.assertIn("Runtime insights · Python", {panel.get("title") for panel in dashboard["panels"]})
+
+    def test_generated_genai_dashboard_includes_genai_panels(self) -> None:
+        dashboard = build_service_dashboard(Settings(), service="campus-agent", env="local", runtime="genai", generated=True)
+        self.assertEqual(dashboard["uid"], "ai-campus-agent")
+        self.assertIn("Runtime insights · GenAI / LLM", {panel.get("title") for panel in dashboard["panels"]})
 
     def test_queries_handle_empty_environment(self) -> None:
         settings = Settings()

@@ -86,7 +86,9 @@ def build_platform_overview(s: Settings) -> dict[str, Any]:
             "**Audience: on-call engineers and demo reviewers** — is the platform healthy, which service needs attention, where do I drill down? "
             "Service metrics are derived from OpenTelemetry spans (span_metrics + service_graph), so any OTLP-instrumented app appears automatically.\n\n"
             f"[Service 360](/d/service-360) · [SLO & Alerts](/d/slo-alerts) · [Collector Health](/d/collector-health) · "
-            f"[Infrastructure](/d/infrastructure) · [Synthetic Monitoring](/d/synthetic-monitoring) · [AIOps Console]({s.public_aiops_url})",
+            f"[Infrastructure](/d/infrastructure) · [Synthetic Monitoring](/d/synthetic-monitoring) · [Agentic & LLM](/d/agentic-llm) · "
+            f"Personas: [DevOps](/d/persona-devops) · [SRE](/d/persona-sre) · [PM](/d/persona-pm) · [Leadership](/d/persona-leadership) · "
+            f"[AIOps Console]({s.public_aiops_url})",
         )
     )
     y = 4

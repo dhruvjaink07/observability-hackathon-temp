@@ -1,4 +1,4 @@
-.PHONY: help up down restart clean logs ps verify validate config-validate smoke incident unit dashboards fault reset urls
+.PHONY: help up down restart clean logs ps verify validate config-validate smoke incident unit dashboards fault reset k6 urls
 
 help:
 	@echo "Observability Hackathon starter — common commands"
@@ -14,6 +14,7 @@ help:
 	@echo "  make dashboards       Regenerate grafana/dashboards/*.json from code"
 	@echo "  make fault            Inject a 50% payment-error fault for 120s into checkout-api"
 	@echo "  make reset            Reset the checkout-api fault profile"
+	@echo "  make k6               Run k6 load test against checkout-api (VUS=5 DURATION=45s)"
 	@echo "  make urls             Print local UI / API URLs"
 
 up:
@@ -56,6 +57,9 @@ fault:
 
 reset:
 	sh scripts/demo-reset.sh
+
+k6:
+	sh scripts/run-k6.sh
 
 urls:
 	@echo "Grafana:        http://localhost:3000  (admin / admin by default)"

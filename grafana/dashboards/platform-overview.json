@@ -138,7 +138,7 @@
           "showLineNumbers": false,
           "showMiniMap": false
         },
-        "content": "**Audience: on-call engineers and demo reviewers** \u2014 is the platform healthy, which service needs attention, where do I drill down? Service metrics are derived from OpenTelemetry spans (span_metrics + service_graph), so any OTLP-instrumented app appears automatically.\n\n[Service 360](/d/service-360) \u00b7 [SLO & Alerts](/d/slo-alerts) \u00b7 [Collector Health](/d/collector-health) \u00b7 [Infrastructure](/d/infrastructure) \u00b7 [Synthetic Monitoring](/d/synthetic-monitoring) \u00b7 [AIOps Console](http://localhost:8088)",
+        "content": "**Audience: on-call engineers and demo reviewers** \u2014 is the platform healthy, which service needs attention, where do I drill down? Service metrics are derived from OpenTelemetry spans (span_metrics + service_graph), so any OTLP-instrumented app appears automatically.\n\n[Service 360](/d/service-360) \u00b7 [SLO & Alerts](/d/slo-alerts) \u00b7 [Collector Health](/d/collector-health) \u00b7 [Infrastructure](/d/infrastructure) \u00b7 [Synthetic Monitoring](/d/synthetic-monitoring) \u00b7 [Agentic & LLM](/d/agentic-llm) \u00b7 Personas: [DevOps](/d/persona-devops) \u00b7 [SRE](/d/persona-sre) \u00b7 [PM](/d/persona-pm) \u00b7 [Leadership](/d/persona-leadership) \u00b7 [AIOps Console](http://localhost:8088)",
         "mode": "markdown"
       },
       "pluginVersion": "13.4.0",

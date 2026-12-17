@@ -26,6 +26,11 @@ EXPECTED_STATIC = {
     "infrastructure",
     "synthetic-monitoring",
     "slo-alerts",
+    "persona-devops",
+    "persona-sre",
+    "persona-pm",
+    "persona-leadership",
+    "agentic-llm",
     "runtime-python",
     "runtime-nodejs",
     "runtime-jvm",
@@ -211,6 +216,10 @@ def main(argv: list[str]) -> int:
             expected_vars = {"environment"}
         elif path.name == "synthetic-monitoring.json":
             expected_vars = {"service"}
+        elif path.name == "persona-sre.json":
+            expected_vars = {"service", "slo_target"}
+        elif path.name == "persona-leadership.json":
+            expected_vars = {"slo_target"}
         elif path.name.startswith("runtime-"):
             expected_vars = {"service", "environment"}
         issues.extend(validate_dashboard(document, name=path.name, expect_vars=expected_vars))
@@ -224,6 +233,7 @@ def main(argv: list[str]) -> int:
     for service, runtime, expected_title in (
         ("checkout-api", "python", "Runtime insights · Python"),
         ("inventory-api", "nodejs", "Runtime insights · Node.js"),
+        ("campus-agent", "genai", "Runtime insights · GenAI / LLM"),
         ("legacy-worker", "generic", None),
     ):
         generated = build_service_dashboard(settings, service=service, env="local", runtime=runtime, generated=True)

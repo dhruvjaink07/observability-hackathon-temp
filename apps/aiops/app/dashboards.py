@@ -32,6 +32,7 @@ RUNTIME_TITLES = {
     "nodejs": "Node.js",
     "jvm": "JVM",
     "go": "Go",
+    "genai": "GenAI / LLM",
     "generic": "Generic",
 }
 
@@ -53,6 +54,8 @@ def dashboard_uid(service: str, env: str | None) -> str:
 
 def runtime_from_metrics(metric_names: set[str]) -> str:
     names = {str(n) for n in metric_names}
+    if any(n.startswith(("gen_ai_", "gen_ai.")) for n in names):
+        return "genai"
     if any(n.startswith(("jvm_", "jvm.")) for n in names):
         return "jvm"
     if any(n.startswith(("nodejs_", "v8js_", "nodejs.", "v8js.")) for n in names):
@@ -673,11 +676,114 @@ def _go_runtime_panels(
     return panels, pid, y
 
 
+def _genai_runtime_panels(
+    s: Settings, svc: str, env: str, start_id: int, start_y: int, *, include_row: bool = True
+) -> tuple[list[dict[str, Any]], int, int]:
+    panels: list[dict[str, Any]] = []
+    pid = start_id
+    y = start_y
+    base = f"service_name=~{svc}" if "$" in svc else f"service_name={svc}"
+    env_filter = (
+        'deployment_environment_name=~"$environment"'
+        if env == "$environment"
+        else f"deployment_environment_name={q.quote_label(env)}"
+    )
+    sel = f"{base}, {env_filter}" if env else base
+    if include_row:
+        panels.append(row_panel(pid, "Runtime insights · GenAI / LLM", y))
+        pid += 1
+        y += 1
+    panels.append(
+        timeseries_panel(
+            pid,
+            "LLM tokens per minute (input & output)",
+            (0, y, 12, 8),
+            [
+                q.prom_target(
+                    f"sum(rate(gen_ai_client_inference_usage_input_tokens_total{{{sel}}}[$__rate_interval])) * 60",
+                    ref_id="A",
+                    legend="input tokens/min",
+                ),
+                q.prom_target(
+                    f"sum(rate(gen_ai_client_inference_usage_output_tokens_total{{{sel}}}[$__rate_interval])) * 60",
+                    ref_id="B",
+                    legend="output tokens/min",
+                ),
+            ],
+            unit="short",
+            description="GenAI token burn rate from OTel gen_ai.client.inference.usage.* metrics.",
+        )
+    )
+    pid += 1
+    panels.append(
+        timeseries_panel(
+            pid,
+            "LLM & tool calls per agent run (p95)",
+            (12, y, 12, 8),
+            [
+                q.prom_target(
+                    f"histogram_quantile(0.95, sum by (le) (rate(gen_ai_invoke_agent_tool_calls_bucket{{{sel}}}[$__rate_interval])))",
+                    ref_id="A",
+                    legend="tool calls (p95)",
+                ),
+                q.prom_target(
+                    f"histogram_quantile(0.95, sum by (le) (rate(gen_ai_invoke_agent_inference_calls_bucket{{{sel}}}[$__rate_interval])))",
+                    ref_id="B",
+                    legend="LLM calls (p95)",
+                ),
+            ],
+            unit="short",
+            description="Detects runaway tool loops (AGENT_LOOP) per agent invocation.",
+        )
+    )
+    pid += 1
+    y += 8
+    panels.append(
+        timeseries_panel(
+            pid,
+            "LLM inference latency p95 by model",
+            (0, y, 12, 8),
+            [
+                q.prom_target(
+                    "histogram_quantile(0.95, sum by (le, gen_ai_request_model) "
+                    f"(rate(gen_ai_client_inference_duration_seconds_bucket{{{sel}}}[$__rate_interval])))",
+                    legend="{{gen_ai_request_model}}",
+                )
+            ],
+            unit="s",
+            steps=[("green", None), ("orange", 2.0), ("red", 5.0)],
+            description="95th percentile LLM response latency.",
+        )
+    )
+    pid += 1
+    panels.append(
+        timeseries_panel(
+            pid,
+            "Tool execution latency p95 by tool",
+            (12, y, 12, 8),
+            [
+                q.prom_target(
+                    "histogram_quantile(0.95, sum by (le, gen_ai_tool_name) "
+                    f"(rate(gen_ai_execute_tool_duration_seconds_bucket{{{sel}}}[$__rate_interval])))",
+                    legend="{{gen_ai_tool_name}}",
+                )
+            ],
+            unit="s",
+            steps=[("green", None), ("orange", 0.8), ("red", 2.0)],
+            description="95th percentile MCP/agent tool latency.",
+        )
+    )
+    pid += 1
+    y += 8
+    return panels, pid, y
+
+
 RUNTIME_PANEL_BUILDERS = {
     "python": _python_runtime_panels,
     "nodejs": _node_runtime_panels,
     "jvm": _jvm_runtime_panels,
     "go": _go_runtime_panels,
+    "genai": _genai_runtime_panels,
 }
 
 RUNTIME_VARIABLE_QUERIES = {

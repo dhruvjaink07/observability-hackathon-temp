@@ -15,6 +15,13 @@ from pathlib import Path
 
 from .config import Settings
 from .dashboards import build_runtime_dashboard, build_service_dashboard
+from .persona_dashboards import (
+    build_agentic_llm,
+    build_persona_devops,
+    build_persona_leadership,
+    build_persona_pm,
+    build_persona_sre,
+)
 from .platform_dashboards import (
     build_collector_health,
     build_infrastructure,
@@ -30,6 +37,11 @@ STATIC_BUILDERS = {
     "infrastructure.json": build_infrastructure,
     "synthetic-monitoring.json": build_synthetic_monitoring,
     "slo-alerts.json": build_slo_alerts,
+    "persona-devops.json": build_persona_devops,
+    "persona-sre.json": build_persona_sre,
+    "persona-pm.json": build_persona_pm,
+    "persona-leadership.json": build_persona_leadership,
+    "agentic-llm.json": build_agentic_llm,
     "runtime-python.json": lambda s: build_runtime_dashboard(s, "python"),
     "runtime-nodejs.json": lambda s: build_runtime_dashboard(s, "nodejs"),
     "runtime-jvm.json": lambda s: build_runtime_dashboard(s, "jvm"),
